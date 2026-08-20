@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 type Block = { left: number; width: number; tone: number };
-const initialBlock: Block = { left: 37, width: 42, tone: 0 };
+const initialBlock: Block = { left: 100, width: 42, tone: 0 };
 const towerColors = ["#d7fa75", "#ff765e", "#8fc9bd", "#f4f0e8"];
 type Mark = "X" | "O";
 type Square = Mark | null;
@@ -17,8 +17,37 @@ function getWinner(squares: Square[]) {
 }
 
 function getBestMove(squares: Square[]) {
-  const open = squares.flatMap((square, index) => square ? [] : [index]);
-  return open.find((index) => [4, 0, 2, 6, 8].includes(index)) ?? open[0] ?? -1;
+  let bestScore = -Infinity;
+  let bestMove = -1;
+
+  squares.forEach((square, index) => {
+    if (square) return;
+    const nextSquares = [...squares];
+    nextSquares[index] = "O";
+    const score = minimax(nextSquares, false, 0);
+    if (score > bestScore) {
+      bestScore = score;
+      bestMove = index;
+    }
+  });
+
+  return bestMove;
+}
+
+function minimax(squares: Square[], isMaximizing: boolean, depth: number): number {
+  const winner = getWinner(squares);
+  if (winner === "O") return 10 - depth;
+  if (winner === "X") return depth - 10;
+  if (squares.every(Boolean)) return 0;
+
+  const scores = squares.flatMap((square, index) => {
+    if (square) return [];
+    const nextSquares = [...squares];
+    nextSquares[index] = isMaximizing ? "O" : "X";
+    return minimax(nextSquares, !isMaximizing, depth + 1);
+  });
+
+  return isMaximizing ? Math.max(...scores) : Math.min(...scores);
 }
 
 export default function Home() {
@@ -32,14 +61,15 @@ export default function Home() {
 
   useEffect(() => {
     if (!isPlaying || isOver) return;
+    const speed = Math.min(2.2 + tower.length * 0.35, 6.5);
     const timer = window.setInterval(() => {
       setMoving((block) => {
-        const nextLeft = block.left - 2.2;
+        const nextLeft = block.left - speed;
         return { ...block, left: nextLeft <= -block.width ? 100 : nextLeft };
       });
     }, 45);
     return () => window.clearInterval(timer);
-  }, [isOver, isPlaying]);
+  }, [isOver, isPlaying, tower.length]);
 
   function startGame() {
     setTower([]);
