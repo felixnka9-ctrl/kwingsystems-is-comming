@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Kwingsystems | Coming Soon",
-  description: "Kwingsystems is building something useful.",
+  title: "Kwingsystems | Construction in Kenya | Coming Soon",
+  description: "Kwingsystems is a construction company in Kenya. Our website is coming soon.",
 };
 
 export default function RootLayout({
